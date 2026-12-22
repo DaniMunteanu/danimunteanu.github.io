@@ -41,6 +41,10 @@ and
     <iframe frameborder="0" src="https://itch.io/embed/3703612?bg_color=141010&amp;fg_color=ffffff&amp;link_color=f21368&amp;border_color=5d5d5d" width="552" height="167"><a href="https://danimunteanu.itch.io/dreamcatcher">Dreamcatcher by DaniMunteanu</a></iframe>
 </div>
 
+## Class Diagram
+
+{% include figure popup=true image_path="/assets/images/dreamcatcher/class-diagram.png" alt="UML diagram describing the relationship between game object classes" caption="UML diagram describing the relationship between game object classes" %}
+
 ## Implemented Mechanics
 
 ### Procedural generation
@@ -75,8 +79,11 @@ var walls_res = []
 # else, placed_rooms[x] stores the instance of the room that was added at that index
 var placed_rooms = []
 
-# same as above, but with doors/walls' indexes
+# same as above, but each element is either a door or a wall
 var placed_doors_or_walls = []
+
+# whenever a room is cleared, its doors need to open
+# that's why we also need to store the indexes of placed doors
 var placed_doors_indexes = []
 
 # every door connects two rooms: Room A <-> Room B
@@ -162,8 +169,179 @@ func generate_doors_and_walls():
 
 {% include figure popup=true image_path="/assets/images/dreamcatcher/save-system-preview.gif" alt="Game can save and load the player's position, stats and current room" caption="Game can save and load the player's position, stats and current room" %}
 
+All of this data is stored into multiple Resources (Godot's equivalent to Unity's Scriptable Objects). The following example shows the loading and saving of the floor data: what doors were placed, which rooms were generated. Every room data is serialized, so the game also remembers which rooms have been previously cleared. 
+
+```gdscript
+extends Resource
+class_name FloorSaveData
+
+# every element is a room scene, or null
+@export var room_array : Array[PackedScene]
+
+# every element is a door or a wall
+@export var door_or_wall_array : Array[PackedScene]
+
+# stores the indexes of all placed doors
+@export var door_index_array : Array[int]
+```
+
+```gdscript
+func save_floor():
+	# Create a Resource of a specific type in order to store floor data
+	# Resources are similar to Unity's Scriptable Objects
+	# Resources can't store scenes directly, they need to be serialized
+	var floor_data = FloorSaveData.new()
+	floor_data.room_array.resize(31)
+	floor_data.door_or_wall_array.resize(48)
+	
+	for i in 31:
+		# Every room is a scene
+		# In order to be saved in a file, it needs to be packed (serialized) into a Resource 
+		var packed_room = PackedScene.new()
+		if placed_rooms[i].has_method("save_room"):
+			placed_rooms[i].save_room()
+		packed_room.pack(placed_rooms[i])
+		floor_data.room_array[i] = packed_room
+		
+	for j in 48:
+		var packed_door_or_wall = PackedScene.new()
+		packed_door_or_wall.pack(placed_doors_or_walls[j])
+		floor_data.door_or_wall_array[j] = packed_door_or_wall
+		
+	for index in placed_doors_indexes:
+		floor_data.door_index_array.append(index)
+	
+	# All serialized data can be saved at a given file path through ResourceSaver
+	# ResourceSaver is Godot's built-in Singleton for saving Resources to the filesystem
+	ResourceSaver.save(floor_data, floor_save_file_path)
+```
+
+```gdscript
+func load_floor():
+	var floor_data = ResourceLoader.load(floor_save_file_path) as FloorSaveData
+	
+	for i in 31:
+		var room_node = floor_data.room_array[i].instantiate()
+		add_child(room_node)
+		placed_rooms[i] = room_node
+		if placed_rooms[i].has_method("load_room"):
+			placed_rooms[i].load_room()
+			
+	# If the player previously saved their progress during the boss fight
+	if placed_rooms[0].is_ongoing_boss_fight:
+		placed_rooms[0].instant_raise_walls()
+		Global.boss_summoned.emit()
+		
+	for j in 48:
+		var door_or_wall_node = floor_data.door_or_wall_array[j].instantiate()
+		add_child(door_or_wall_node)
+		placed_doors_or_walls[j] = door_or_wall_node
+		
+	for index in floor_data.door_index_array:
+		placed_doors_indexes.append(index)
+	floor_data.door_index_array.clear()
+```
+
 ### Shop and upgrade system
+
+This game has 3 currency types: _Coins_, _Feathers_ and _Quartz_. Each of them has a different drop chance, that is also affected by the player's **Luck** stat. Coins are the most common drop. The higher the Luck, the more likely it will be that enemies will drop the other types of resource.
 
 {% include figure popup=true image_path="/assets/images/dreamcatcher/resources-preview.gif" alt="Killing enemies grants randomly picked resources" caption="Killing enemies grants randomly picked resources" %}
 
+```gdscript
+class_name MobDrop
+extends Node2D
+
+var speed: float = 250.0
+var is_moving: bool = false
+
+var default_coin_chance = 60
+var default_feather_chance = 30
+var default_quartz_chance = 10
+
+@export var picked_loot_type = Global.loot_types
+@export var picked_loot_ammount = 0
+@export var picked_loot_color : Color
+
+var coin_color = Color(0.988, 1, 0.192, 1)
+var feather_color = Color(0.271, 0.196, 0.055)
+var quartz_color = Color(0.855, 0.475, 0.882, 1)
+
+func pick_drop():
+	var rng = RandomNumberGenerator.new()
+	var picked_number = rng.randi_range(1,100)
+	
+	#if luck = 5
+	var quartz_threshold = 100 - default_quartz_chance - Global.player_luck   #100 - 10 - 5 = 85
+	var feather_threshold = quartz_threshold - default_feather_chance - Global.player_luck   #85 - 30 - 5 = 50
+	
+	if picked_number > quartz_threshold:
+		picked_loot_color = quartz_color
+		picked_loot_type = Global.loot_types.QUARTZ
+		picked_loot_ammount = 1
+	elif picked_number > feather_threshold:
+		picked_loot_color = feather_color
+		picked_loot_type = Global.loot_types.FEATHER
+		picked_loot_ammount = rng.randi_range(10,20)
+	else:
+		picked_loot_color = coin_color
+		picked_loot_type = Global.loot_types.COIN
+		picked_loot_ammount = rng.randi_range(20,50)
+
+func _ready() -> void:
+	is_moving = true
+	$DropTrail.default_color = picked_loot_color
+	audio_player.play()
+
+# The drop moves every frame towards the player
+func _physics_process(delta):
+	if is_moving:
+		var direction = (Global.player_current_position - global_position).normalized()
+		var distance = global_position.distance_to(Global.player_current_position)
+		
+		# until it gets close enough to the player
+		if distance > 2.0:
+			global_position += direction * speed * delta
+		else:
+			global_position = Global.player_current_position
+			is_moving = false
+			Global.loot_received.emit(picked_loot_type, picked_loot_ammount)
+			queue_free()
+
+```
+
 {% include figure popup=true image_path="/assets/images/dreamcatcher/shop-preview.gif" alt="Shop UI offers stat upgrades by purchasing tomes. HP can also be restored for a price" caption="Shop UI offers stat upgrades by purchasing tomes. HP can also be restored for a price" %}
+
+{% include figure popup=true image_path="/assets/images/dreamcatcher/progress-bars.png" alt="Each stat progress bar visible in the Shop has another progress bar underneath it" caption="Each stat progress bar visible in the Shop has another progress bar underneath it" %}
+
+```gdscript
+class_name FutureProgressBar
+
+# Progress Bar class already defined by the Godot engine
+# The bar fill amount is determined by the "value" attribute 
+extends TextureProgressBar
+
+# The green bar filling
+var future_value_positive_texture = load("res://Sprites/SpritesUI/FutureStatBarPositive.png")
+
+# The red bar filling
+var future_value_negative_texture = load("res://Sprites/SpritesUI/FutureStatBarNegative.png")
+
+# The "Future" value is the value after purchasing an upgrade, taking damage etc.
+func update(current_value: int, future_value: int):
+	# The progress bar in the front should always have the smallest value between the two
+	# Otherwise, the back progress bar would not be visible
+	if future_value > current_value:
+		value = current_value
+		
+		get_node("FutureProgressBar").value = future_value
+		get_node("FutureProgressBar").texture_progress = future_value_positive_texture
+	elif future_value < current_value:
+		value = future_value
+		
+		get_node("FutureProgressBar").value = current_value
+		get_node("FutureProgressBar").texture_progress = future_value_negative_texture
+	else:
+		value = future_value
+		get_node("FutureProgressBar").value = 0
+```

@@ -40,6 +40,14 @@
             </div>
           {% endif %}
 
+          {% if f.technologies %}
+            <div class="project-tags">
+              {% for technology in f.technologies %}
+                <span class="project-tag">{{ technology }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+
           {% if f.url %}
             <p><a href="{{ f.url | relative_url }}" class="btn {{ f.btn_class }}">{{ f.btn_label | default: site.data.ui-text[locale].more_label | default: "Learn More" }}</a></p>
           {% endif %}
