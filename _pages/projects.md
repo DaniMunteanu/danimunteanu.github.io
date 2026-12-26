@@ -8,7 +8,7 @@ feature_row:
     gif: /assets/images/arcana-reflect/preview.gif
     alt: "Arcana Reflect cover image"
     title: "Arcana Reflect"
-    excerpt: "Entry for the *2026 RGDA University Game Jam*"
+    excerpt: "Entry for the **2026 RGDA University Game Jam**"
     technologies:
       - Godot
       - GDScript
@@ -21,7 +21,7 @@ feature_row:
     gif: /assets/images/tales-from-the-teahouse/preview.gif
     alt: "Tales from the Teahouse cover image"
     title: "Tales from the Teahouse"
-    excerpt: "Made in collaboration with *Jamk University of Applied Sciences*"
+    excerpt: "Made in collaboration with **Jamk University of Applied Sciences**"
     technologies:
       - Unity
       - C#
@@ -46,7 +46,7 @@ feature_row:
     gif: /assets/images/dreamcatcher/preview.gif
     alt: "Dreamcatcher cover image"
     title: "Dreamcatcher"
-    excerpt: "My *Bachelor's Thesis* project"
+    excerpt: "My **Bachelor's Thesis** project"
     technologies:
       - Godot
       - GDScript
@@ -72,7 +72,7 @@ feature_row:
     gif: /assets/images/skate-wizard-supreme/preview.gif
     alt: "Skate Wizard Supreme cover image"
     title: "Skate Wizard Supreme"
-    excerpt: "Entry for *The Very Serious Juniper Dev Game Jam 2026*"
+    excerpt: "Entry for **The Very Serious Juniper Dev Game Jam 2026**"
     technologies:
       - Godot
       - GDScript

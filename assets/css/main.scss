@@ -190,6 +190,7 @@ div.highlighter-rouge code {
 // Stop the row from clearing the right-hand panel
 .page__content .feature__wrapper {
   display: flow-root;
+  clear: none; // don't drop below the right-hand panel
 }
 
 // Make the centered image larger
@@ -197,4 +198,10 @@ div.highlighter-rouge code {
   width: 100%;
   max-width: 500px; // change to taste
   margin-inline: auto;
+}
+
+/* Keep both sidebars below the sticky navbar */
+.sidebar.sticky,
+.sidebar__right.sticky {
+  top: 105px !important;
 }

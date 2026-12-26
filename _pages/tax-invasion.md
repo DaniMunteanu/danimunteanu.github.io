@@ -41,6 +41,10 @@ and
     <iframe frameborder="0" src="https://itch.io/embed/4217866?bg_color=141010&amp;fg_color=ffffff&amp;link_color=f21368&amp;border_color=5d5d5d" width="552" height="167"><a href="https://danimunteanu.itch.io/tax-invasion">Tax Invasion by DaniMunteanu</a></iframe>
 </div>
 
+## Class Diagram
+
+{% include figure popup=true image_path="/assets/images/tax-invasion/diagram.png" alt="UML diagram describing the relationship between game object classes" caption="UML diagram describing the relationship between game object classes" %}
+
 ## Implemented Features
 
 ### Hexgrid Placement System

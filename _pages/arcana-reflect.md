@@ -33,13 +33,17 @@ and
 
 ## Gameplay Video
 
-{% include video id="JveU_W238AE" provider="youtube" %}
+{% include video id="B7v2P_p7V-0" provider="youtube" %}
 
 ## Download
 
 <div class="itchio-widget-wrapper">
     <iframe frameborder="0" src="https://itch.io/embed/4511997?bg_color=141010&amp;fg_color=ffffff&amp;link_color=f21368&amp;border_color=5d5d5d" width="552" height="167"><a href="https://biesbi.itch.io/arcana-reflect">Arcana Reflect by BiesBi, DaniMunteanu, Natalia Rosu, Lluke18, Willo_Flow, RaluAndreee, Dev Wizards</a></iframe>
 </div>
+
+## Class Diagram
+
+{% include figure popup=true image_path="/assets/images/arcana-reflect/diagram.png" alt="UML diagram describing the relationship between game object classes" caption="UML diagram describing the relationship between game object classes" %}
 
 ## Implemented Features
 

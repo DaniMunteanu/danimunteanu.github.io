@@ -47,6 +47,10 @@ and
     <iframe frameborder="0" src="https://itch.io/embed/4857904?bg_color=141010&amp;fg_color=ffffff&amp;link_color=f21368&amp;border_color=5d5d5d" width="552" height="167"><a href="https://danimunteanu.itch.io/tales-from-the-teahouse">Tales From the Teahouse by DaniMunteanu, Bogdaain, 1Fearzz6, ruediuqqq, straw-berizz</a></iframe>
 </div>
 
+## Class Diagram
+
+{% include figure popup=true image_path="/assets/images/tales-from-the-teahouse/diagram.png" alt="UML diagram describing the relationship between game object classes" caption="UML diagram describing the relationship between game object classes" %}
+
 ## Implemented Features
 
 For smooth property transitions (such as objects floating up & down, or ingredients tilting), I used the
